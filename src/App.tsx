@@ -13,9 +13,6 @@ import {
 import { Product, PriceLog } from "./types";
 import { INITIAL_PRODUCTS, generateHistoricalLogs } from "./data";
 import { supabase } from "./supabase";
-import RocketCalculator from "./components/RocketCalculator";
-import CoupangItemMarginCalc from "./components/CoupangItemMarginCalc";
-import CoupangCouponManager from "./components/CoupangCouponManager";
 import { CoupangEndLohasCalc } from "./components/CoupangEndLohas/CoupangEndLohasCalc";
 import { callGeminiGenerateContent } from "./utils/geminiApi";
 import DailyCalculator from "./components/dailyCalculator/DailyCalculator";
@@ -35,9 +32,9 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("all"); // all, naver_cheaper, coupang_cheaper, same, no_coupang
   
-  // Selected product for chart and quick logging (remember last selected or default to 스퀴지)
+  // Selected product for chart, price input, and keyword rank tracking.
   const [selectedProductId, setSelectedProductIdState] = useState<string>(
-    () => (typeof window !== 'undefined' ? localStorage.getItem("price_monitor_selected_product_id") : null) || "prod-1785412875494"
+    () => (typeof window !== 'undefined' ? localStorage.getItem("price_monitor_selected_product_id") : null) || ""
   );
   
   const setSelectedProductId = (id: string) => {
@@ -46,6 +43,14 @@ export default function App() {
       localStorage.setItem("price_monitor_selected_product_id", id);
     }
   };
+
+  // Keep the keyword tracker available even when a saved product was deleted or replaced.
+  useEffect(() => {
+    if (products.length === 0) return;
+    if (!products.some((product) => product.id === selectedProductId)) {
+      setSelectedProductId(products[0].id);
+    }
+  }, [products, selectedProductId]);
   
   // AI Parsing states
   const [aiInputText, setAiInputText] = useState<string>("");
@@ -2386,36 +2391,6 @@ Return ONLY a valid JSON string (no markdown formatting, no \`\`\`json) with exa
           </div>
         )}
       </AnimatePresence>
-
-      {/* Rocket Calculator Integration Section */}
-      <div className="border-t-4 border-slate-200 bg-slate-50 mt-12 py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-6 flex items-center gap-2 border-b border-slate-200 pb-4">
-            <div className="bg-amber-500 text-slate-950 p-2 rounded-lg font-bold shadow-md flex items-center justify-center">
-              <span className="text-xl">🚀</span>
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">로켓 정산 계산기 (Rocket Calculator)</h2>
-              <p className="text-xs text-slate-500">쿠팡 로켓 정산 및 수익성 시뮬레이션 시스템</p>
-            </div>
-          </div>
-          <RocketCalculator />
-        </div>
-      </div>
-
-      {/* Coupang Item Margin Calculator Section */}
-      <div className="border-t-4 border-blue-500 bg-slate-100 py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <CoupangItemMarginCalc />
-        </div>
-      </div>
-
-      {/* Coupang Coupon Manager Section */}
-      <div className="border-t-4 border-rose-500 bg-slate-100 py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <CoupangCouponManager />
-        </div>
-      </div>
 
       {/* Coupang END LOHAS Calculator Section */}
       <div className="border-t-4 border-blue-600 bg-slate-100 py-8 px-4 sm:px-6 lg:px-8">
