@@ -263,14 +263,22 @@ Return ONLY a valid JSON string (no markdown formatting, no \`\`\`json) with exa
 
       console.log("initData: Fetching from Supabase...");
       try {
-        const { data: prodData } = await supabase.from("products").select("*");
+        const supabaseRequest = Promise.all([
+          supabase.from("products").select("*"),
+          supabase.from("price_logs").select("*"),
+        ]);
+        const timeout = new Promise<never>((_, reject) => {
+          window.setTimeout(() => reject(new Error("Supabase load timeout")), 5000);
+        });
+        const [prodResult, logResult] = await Promise.race([supabaseRequest, timeout]);
+        const prodData = prodResult.data;
+        const logData = logResult.data;
         console.log("initData: Fetched products from Supabase", prodData?.length);
-        const { data: logData } = await supabase.from("price_logs").select("*");
         console.log("initData: Fetched logs from Supabase", logData?.length);
         if (prodData && prodData.length > 0) dbProds = prodData;
         if (logData && logData.length > 0) dbLogs = logData;
       } catch (err) {
-        console.error("Supabase load error:", err);
+        console.warn("Supabase load unavailable; using browser backup data.", err);
       }
 
       // Read LocalStorage
