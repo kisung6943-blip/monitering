@@ -1,1 +1,74 @@
 @import "tailwindcss";
+
+/* Keep the full price comparison table visible without horizontal scrolling. */
+#table-panel {
+  grid-column: 1 / -1;
+}
+
+#table-container {
+  overflow-x: hidden;
+}
+
+#table-container table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 11px;
+}
+
+#table-container th,
+#table-container td {
+  min-width: 0 !important;
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+}
+
+#table-container th {
+  white-space: normal;
+  line-height: 1.2;
+  word-break: keep-all;
+}
+
+#table-container th:nth-child(1) { width: 4%; }
+#table-container th:nth-child(2) { width: 24%; }
+#table-container th:nth-child(3) { width: 11%; }
+#table-container th:nth-child(4) { width: 9%; }
+#table-container th:nth-child(5) { width: 9%; }
+#table-container th:nth-child(6) { width: 8%; }
+#table-container th:nth-child(7) { width: 11%; }
+#table-container th:nth-child(8) { width: 9%; }
+#table-container th:nth-child(9) { width: 9%; }
+#table-container th:nth-child(10) { width: 6%; }
+
+#table-container td:nth-child(2) input {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#table-container td:nth-child(3) input,
+#table-container td:nth-child(4) input,
+#table-container td:nth-child(7) input,
+#table-container td:nth-child(8) input {
+  width: calc(100% - 15px) !important;
+  min-width: 0;
+  padding-left: 3px;
+  padding-right: 3px;
+}
+
+#table-container td:nth-child(6) input {
+  width: 100% !important;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  #table-container table { font-size: 10px; }
+  #table-container th,
+  #table-container td {
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+  }
+  #table-container td:nth-child(2) a,
+  #table-container td:nth-child(2) button {
+    font-size: 9px;
+  }
+}
